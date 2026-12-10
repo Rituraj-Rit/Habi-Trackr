@@ -1,0 +1,25 @@
+diff --git a/node_modules/cloudinary/lib/uploader.js b/node_modules/cloudinary/lib/uploader.js
+index eaa830e..ffa91c9 100644
+--- a/node_modules/cloudinary/lib/uploader.js
++++ b/node_modules/cloudinary/lib/uploader.js
+@@ -435,9 +435,10 @@ function parseResult(buffer, res) {
+       result.error.name = "Error";
+     }
+   } catch (jsonError) {
++    const responseText = res.statusCode === 403 ? ` Response body: ${buffer.slice(0, 1000)}` : "";
+     result = {
+       error: {
+-        message: `Server return invalid JSON response. Status Code ${res.statusCode}. ${jsonError}`,
++        message: `Server return invalid JSON response. Status Code ${res.statusCode}. ${jsonError}.${responseText}`,
+         name: "Error"
+       }
+     };
+@@ -476,7 +477,7 @@ function call_api(action, callback, options, get_params) {
+         deferred.reject(res);
+       }
+       callback(res);
+-    } else if (includes([200, 400, 401, 404, 420, 429, 500], res.statusCode)) {
++    } else if (includes([200, 400, 401, 403, 404, 420, 429, 500], res.statusCode)) {
+       let buffer = "";
+       res.on("data", (d) => {
+         buffer += d;
