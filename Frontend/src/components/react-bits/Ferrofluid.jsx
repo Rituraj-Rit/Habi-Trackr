@@ -238,12 +238,14 @@ export default function Ferrofluid({
     window.addEventListener("click", handleClick, { passive: true });
     window.addEventListener("resize", handleResize);
 
-    const clock = new THREE.Clock();
+    const timer = new THREE.Timer();
+    timer.connect(document);
 
-    const animate = () => {
+    const animate = (timestamp) => {
       if (!isVisible) return;
       animId = requestAnimationFrame(animate);
-      const elapsed = clock.getElapsedTime();
+      timer.update(timestamp);
+      const elapsed = timer.getElapsed();
 
       // Smooth mouse damping
       mouse.x += (targetMouse.x - mouse.x) * 0.08;
@@ -291,6 +293,7 @@ export default function Ferrofluid({
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("click", handleClick);
       window.removeEventListener("resize", handleResize);
+      timer.dispose();
       if (container && renderer.domElement && container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }

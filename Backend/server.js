@@ -6,14 +6,25 @@ const connectDB = require("./config/db");
 const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
-const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
+const isProduction = process.env.NODE_ENV === "production";
+const configuredClientOrigins = (process.env.CLIENT_URL || (isProduction ? "" : "http://localhost:5173"))
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+const clientOrigins = [...new Set([
+  ...configuredClientOrigins,
+  ...(!isProduction ? ["http://localhost:5173"] : [])
+])];
 
+app.use(cors({
+  origin: clientOrigins,
+  credentials: true
+}));
 app.use(clerkMiddleware({
   publishableKey: process.env.CLERK_PUBLISHABLE_KEY,
   secretKey: process.env.CLERK_SECRET_KEY,
-  authorizedParties: [clientUrl]
+  authorizedParties: clientOrigins
 }));
-app.use(cors({ origin: clientUrl }));
 app.use(express.json());
 
 app.use("/api/auth", require("./routes/authRoutes"));
@@ -29,6 +40,9 @@ app.get("/api/health", (req, res) => res.json({ status: "ok" }));
 app.use(errorHandler);
 
 const start = async () => {
+  if (isProduction && configuredClientOrigins.length === 0) {
+    throw new Error("Set CLIENT_URL to the production frontend origin in the Render environment");
+  }
   if (!process.env.CLERK_PUBLISHABLE_KEY || !process.env.CLERK_SECRET_KEY) {
     throw new Error("Set CLERK_PUBLISHABLE_KEY and CLERK_SECRET_KEY in Backend/.env");
   }
