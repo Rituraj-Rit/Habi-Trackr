@@ -5,6 +5,7 @@ import { AuthProvider } from "./context/AuthContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 import SignInLoadingOverlay from "./components/SignInLoadingOverlay";
+import PwaStatus from "./components/PwaStatus";
 import AppLayout from "./layouts/AppLayout";
 import LatticeLoader from "./components/react-bits/LatticeLoader";
 
@@ -80,6 +81,7 @@ export default function App() {
           </Routes>
           </Suspense>
           <SignInLoadingOverlay />
+          <PwaStatus />
           <Toaster position="top-right" />
         </BrowserRouter>
       </AuthProvider>

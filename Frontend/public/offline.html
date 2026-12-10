@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#193940" />
+    <title>HabiTrackr - Offline</title>
+    <style>
+      :root { color-scheme: dark; font-family: Inter, Geist, system-ui, sans-serif; background: #0E2328; color: #BAC8D9; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: radial-gradient(circle at 80% 10%, rgba(155,242,114,.12), transparent 35%), linear-gradient(145deg,#122B31,#0A191D); }
+      main { width: min(430px, calc(100vw - 40px)); text-align: center; border: 1px solid rgba(186,200,217,.18); background: rgba(25,57,64,.72); border-radius: 20px; padding: 36px 28px; box-shadow: 0 20px 50px rgba(10,25,29,.46); }
+      .brand { width: 64px; height: 64px; margin: 0 auto 18px; display: grid; place-items: center; border-radius: 16px; background: linear-gradient(135deg,#9BF272,#7ABF5A); color: #193940; font-size: 32px; font-weight: 800; }
+      h1 { color: #DCE6F0; margin: 0 0 10px; font-size: 26px; } p { margin: 0 0 24px; line-height: 1.6; }
+      button { border: 0; border-radius: 10px; padding: 11px 18px; background: #9BF272; color: #193940; font-weight: 750; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="brand">H</div>
+      <h1>You are offline</h1>
+      <p>HabiTrackr is not connected right now. Previously loaded content may still be available. Live actions will resume when your connection returns.</p>
+      <button type="button" onclick="location.reload()">Try Again</button>
+    </main>
+  </body>
+</html>
