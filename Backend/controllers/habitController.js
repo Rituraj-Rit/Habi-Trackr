@@ -49,7 +49,7 @@ exports.deleteHabit = async (req, res) => {
 exports.completeHabit = async (req, res) => {
   const habit = await Habit.findOne({ _id: req.params.id, user: req.user._id });
   if (!habit) return res.status(404).json({ message: "Habit not found" });
-  const completionDate = dayToKey(req.body.date || new Date());
+  const completionDate = dayToKey(req.body?.date || new Date());
   const existing = await HabitCompletion.findOne({ habit: habit._id, completionDate });
   if (existing) return res.status(409).json({ message: "Habit already completed for this date" });
   await HabitCompletion.create({ user: req.user._id, habit: habit._id, completionDate });

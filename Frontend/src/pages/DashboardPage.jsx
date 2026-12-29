@@ -61,7 +61,7 @@ export default function DashboardPage() {
 
   const handleCompleteHabit = async (habit) => {
     try {
-      await api.post(`/habits/${habit._id}/complete`);
+      await api.post(`/habits/${habit._id}/complete`, {});
       confetti({
         particleCount: 45,
         spread: 60,

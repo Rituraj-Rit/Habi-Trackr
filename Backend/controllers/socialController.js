@@ -77,9 +77,9 @@ exports.encourage = async (req, res) => {
   const encouragement = await Encouragement.create({
     sender: req.user._id,
     receiver: req.params.userId,
-    habit: req.body.habit,
-    messageType: req.body.messageType
+    habit: req.body?.habit,
+    messageType: req.body?.messageType || "You're Doing Amazing!"
   });
-  await Notification.create({ recipient: req.params.userId, sender: req.user._id, type: "partner_encouragement", message: `${req.user.fullName}: ${req.body.messageType}` });
+  await Notification.create({ recipient: req.params.userId, sender: req.user._id, type: "partner_encouragement", message: `${req.user.fullName}: ${req.body?.messageType || "You're Doing Amazing!"}` });
   res.status(201).json(encouragement);
 };
