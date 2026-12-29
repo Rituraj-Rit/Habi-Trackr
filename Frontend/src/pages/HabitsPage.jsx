@@ -57,16 +57,20 @@ export default function HabitsPage() {
 
   const handleComplete = async (habit) => {
     try {
-      await api.post(`/habits/${habit._id}/complete`, {});
-      confetti({
-        particleCount: 45,
-        spread: 65,
-        colors: ["#9BF272", "#7ABF5A", "#BAC8D9"],
-      });
-      toast.success(`"${habit.title}" completed! 🔥`);
+      const { data: res } = await api.post(`/habits/${habit._id}/toggle`, {});
+      if (res?.completed) {
+        confetti({
+          particleCount: 45,
+          spread: 65,
+          colors: ["#9BF272", "#7ABF5A", "#BAC8D9"],
+        });
+        toast.success(`"${habit.title}" completed!`);
+      } else {
+        toast(`"${habit.title}" marked as pending`);
+      }
       loadHabits();
     } catch (error) {
-      toast.error(error.response?.data?.message || "Could not complete habit");
+      toast.error(error.response?.data?.message || "Could not update habit");
     }
   };
 

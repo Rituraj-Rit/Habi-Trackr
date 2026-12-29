@@ -33,6 +33,7 @@ export default function DashboardPage() {
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("all");
+  const [togglingIds, setTogglingIds] = useState({});
 
   const loadDashboard = async () => {
     try {
@@ -59,19 +60,27 @@ export default function DashboardPage() {
     void loadDashboard();
   }, []);
 
-  const handleCompleteHabit = async (habit) => {
+  const handleToggleHabit = async (habit) => {
+    if (togglingIds[habit._id]) return;
+    setTogglingIds((prev) => ({ ...prev, [habit._id]: true }));
     try {
-      await api.post(`/habits/${habit._id}/complete`, {});
-      confetti({
-        particleCount: 45,
-        spread: 60,
-        origin: { y: 0.7 },
-        colors: ["#9BF272", "#7ABF5A", "#BAC8D9", "#193940"],
-      });
-      toast.success(`Completed "${habit.title}"`);
-      void loadDashboard();
+      const { data: res } = await api.post(`/habits/${habit._id}/toggle`, {});
+      if (res?.completed) {
+        confetti({
+          particleCount: 45,
+          spread: 60,
+          origin: { y: 0.7 },
+          colors: ["#9BF272", "#7ABF5A", "#BAC8D9", "#193940"],
+        });
+        toast.success(`Completed "${habit.title}"`);
+      } else {
+        toast(`Marked "${habit.title}" as pending`);
+      }
+      await loadDashboard();
     } catch (error) {
-      toast.error(error.response?.data?.message || "Could not log completion");
+      toast.error(error.response?.data?.message || "Could not update habit status");
+    } finally {
+      setTogglingIds((prev) => ({ ...prev, [habit._id]: false }));
     }
   };
 
@@ -311,9 +320,10 @@ export default function DashboardPage() {
                       <div style={{ display: "flex", alignItems: "center", gap: "12px", minWidth: 0 }}>
                         <button
                           type="button"
-                          onClick={() => !isCompleted && handleCompleteHabit(habit)}
-                          disabled={isCompleted}
-                          aria-label={`Complete ${habit.title}`}
+                          onClick={() => handleToggleHabit(habit)}
+                          disabled={Boolean(togglingIds[habit._id])}
+                          aria-label={isCompleted ? `Mark ${habit.title} as pending` : `Complete ${habit.title}`}
+                          aria-pressed={isCompleted}
                           style={{
                             width: "28px",
                             height: "28px",
@@ -324,7 +334,9 @@ export default function DashboardPage() {
                             display: "grid",
                             placeItems: "center",
                             flexShrink: 0,
-                            cursor: isCompleted ? "default" : "pointer",
+                            cursor: togglingIds[habit._id] ? "wait" : "pointer",
+                            opacity: togglingIds[habit._id] ? 0.6 : 1,
+                            transition: "transform 140ms ease, opacity 140ms ease",
                           }}
                         >
                           {isCompleted && <Check size={15} strokeWidth={3} />}

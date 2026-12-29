@@ -7,7 +7,7 @@ const recalculate = async (habit) => {
   const completions = await HabitCompletion.find({ habit: habit._id }).select("completionDate");
   const stats = calculateStreak(completions.map((item) => item.completionDate), habit);
   habit.currentStreak = stats.currentStreak;
-  habit.longestStreak = Math.max(habit.longestStreak, stats.longestStreak);
+  habit.longestStreak = stats.longestStreak;
   habit.totalCompletions = completions.length;
   await habit.save();
 };
@@ -19,7 +19,15 @@ exports.createHabit = async (req, res) => {
 
 exports.getHabits = async (req, res) => {
   const habits = await Habit.find({ user: req.user._id }).sort({ createdAt: -1 });
-  res.json(habits);
+  const today = dayToKey(new Date());
+  const todayCompletions = await HabitCompletion.find({ user: req.user._id, completionDate: today }).select("habit");
+  const completedSet = new Set(todayCompletions.map((item) => String(item.habit)));
+  res.json(
+    habits.map((habit) => ({
+      ...habit.toObject(),
+      completedToday: completedSet.has(String(habit._id)),
+    }))
+  );
 };
 
 exports.getHabit = async (req, res) => {
@@ -58,7 +66,35 @@ exports.completeHabit = async (req, res) => {
   if (habit.currentStreak > 0 && habit.currentStreak % 7 === 0) {
     await Notification.create({ recipient: req.user._id, type: "streak_milestone", message: `${habit.currentStreak}-day streak reached for "${habit.title}"!` });
   }
-  res.status(201).json({ habit, completionDate });
+  res.status(201).json({ habit, completionDate, completed: true });
+};
+
+exports.uncompleteHabit = async (req, res) => {
+  const habit = await Habit.findOne({ _id: req.params.id, user: req.user._id });
+  if (!habit) return res.status(404).json({ message: "Habit not found" });
+  const completionDate = dayToKey(req.body?.date || req.query?.date || new Date());
+  await HabitCompletion.findOneAndDelete({ habit: habit._id, user: req.user._id, completionDate });
+  await recalculate(habit);
+  res.json({ habit, completionDate, completed: false });
+};
+
+exports.toggleHabit = async (req, res) => {
+  const habit = await Habit.findOne({ _id: req.params.id, user: req.user._id });
+  if (!habit) return res.status(404).json({ message: "Habit not found" });
+  const completionDate = dayToKey(req.body?.date || new Date());
+  const existing = await HabitCompletion.findOne({ habit: habit._id, completionDate });
+  if (existing) {
+    await HabitCompletion.deleteOne({ _id: existing._id });
+    await recalculate(habit);
+    return res.json({ habit, completionDate, completed: false });
+  }
+  await HabitCompletion.create({ user: req.user._id, habit: habit._id, completionDate });
+  await recalculate(habit);
+  await Notification.create({ recipient: req.user._id, type: "habit_completed", message: `Completed "${habit.title}" for today` });
+  if (habit.currentStreak > 0 && habit.currentStreak % 7 === 0) {
+    await Notification.create({ recipient: req.user._id, type: "streak_milestone", message: `${habit.currentStreak}-day streak reached for "${habit.title}"!` });
+  }
+  res.status(201).json({ habit, completionDate, completed: true });
 };
 
 exports.getHistory = async (req, res) => {
